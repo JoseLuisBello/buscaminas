@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🧨 Buscaminas Duelo Épico</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>🧨 Buscaminas Duelo Épico</h1>
+      <div class="controls">
+        <input id="roomId" placeholder="Sala (ej: duelo1)" value="duel" />
+        <input id="playerName" placeholder="Tu nombre" />
+        <select id="levelSel">
+          <option value="easy">Fácil (10x10)</option>
+          <option value="medium">Medio (14x14)</option>
+          <option value="hard">Difícil (18x18)</option>
+        </select>
+        <button id="joinBtn">Unirse</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="left-panel">
+        <div id="msg" class="status" style="margin-bottom:10px; font-weight:600;"></div>
+
+        <div class="meta-row">
+          <div class="timer-wrap">
+            <svg viewBox="0 0 36 36" class="circular-chart">
+              <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              <path id="timerPath" class="circle" stroke-dasharray="100,100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            </svg>
+            <div class="timer-label"><span id="timer">60</span>s</div>
+          </div>
+
+          <div class="info">
+            <div>Minas: <span id="minas">0</span> | Banderas: <span id="flagsLeft">0</span></div>
+            <div id="status" class="status">Sin conectar</div>
+          </div>
+        </div>
+
+        <div id="tablero"></div>
+      </section>
+
+      <aside class="right-panel">
+        <div class="panel">
+          <h3>Jugadores</h3>
+          <ul id="playersList"></ul>
+        </div>
+
+        <!-- SECCIÓN DE SERIE (ya incluida) -->
+        <div class="panel" id="seriesScore" style="display:none;">
+          <h3>🏆 Serie Actual</h3>
+          <div id="seriesContent" style="font-size:1em; line-height:1.6;"></div>
+          <button id="abandonBtn" style="margin-top:12px; background:#ff4444; width:100%;">Abandonar Serie</button>
+        </div>
+
+        <div class="panel">
+          <h3>Chat</h3>
+          <div id="chatBox" class="chatBox"></div>
+          <div class="chat-controls">
+            <input id="chatText" placeholder="Escribe un mensaje..." />
+            <button id="sendChat">Enviar</button>
+          </div>
+        </div>
+
+        <div class="panel hint">
+          <h3>Reglas</h3>
+          <ul>
+            <li>Cada jugador tiene su propio tablero.</li>
+            <li>¡No toques una mina o pierdes!</li>
+            <li>Gana quien complete su tablero primero, banderee todas las minas correctamente, o tenga más puntos al agotarse el tiempo.</li>
+            <li>60 segundos por partida. Click derecho para banderas.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="gameModal" class="modal hidden">
+    <div class="modal-content" id="modalContent">
+      <div id="confettiContainer"></div>
+      <h2 id="modalTitle">¡Victoria!</h2>
+      <div id="modalMessage"></div>
+      <button id="modalBtn">Siguiente Partida →</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/buscaminas.js"></script>
+</body>
+</html>

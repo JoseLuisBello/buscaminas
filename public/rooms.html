@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Salas Activas - Buscaminas Duelo Épico</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="menu-body">
+  <div class="menu-container">
+    <h1 class="menu-title">👥 Salas Activas</h1>
+    <p class="menu-subtitle">Únete a una sala donde alguien está esperando rival</p>
+
+    <div id="roomsList" class="rooms-list">
+      <p style="color:#9fb0c9;">Cargando salas...</p>
+    </div>
+
+    <div style="margin-top:40px;">
+      <a href="/" class="menu-btn back">← Volver al Menú</a>
+      <button class="menu-btn primary" onclick="location.reload()">🔄 Actualizar</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const roomsList = document.getElementById('roomsList');
+
+    function renderRooms(rooms) {
+      if (rooms.length === 0) {
+        roomsList.innerHTML = `<p style="color:#9fb0c9; font-size:1.2em;">No hay salas esperando rival en este momento.<br><br>¡Crea una tú desde "Jugar Ahora"!</p>`;
+        return;
+      }
+
+      roomsList.innerHTML = '<h3 style="margin-bottom:20px;">Salas disponibles:</h3>';
+      rooms.forEach(room => {
+        const div = document.createElement('div');
+        div.className = 'room-item';
+        div.innerHTML = `
+          <div class="room-info">
+            <strong>${room.playerName}</strong> está esperando en sala <em>${room.roomId}</em><br>
+            <span class="level-badge">${room.levelText} (${room.level === 'easy' ? '10x10' : room.level === 'medium' ? '14x14' : '18x18'})</span>
+          </div>
+          <button class="join-btn" onclick="joinRoom('${room.roomId}', '${room.level}')">Unirse</button>
+        `;
+        roomsList.appendChild(div);
+      });
+    }
+
+    function joinRoom(roomId, level) {
+      // Guardar en localStorage para que game.html lo lea
+      localStorage.setItem('autoJoinRoom', roomId);
+      localStorage.setItem('autoJoinLevel', level);
+      window.location.href = '/game.html';
+    }
+
+    socket.emit('requestWaitingRooms');
+    socket.on('waitingRooms', (rooms) => {
+      renderRooms(rooms);
+    });
+
+    // Actualizar cada 5 segundos por si alguien se une/desconecta
+    setInterval(() => socket.emit('requestWaitingRooms'), 5000);
+  </script>
+</body>
+</html>
